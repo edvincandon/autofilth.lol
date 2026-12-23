@@ -60,8 +60,7 @@ export const Shadow: FC<Props> = ({
         tag,
         {
           ref: host,
-          /* React 18 does not map `className` on custom elements */
-          [tag === "div" ? "className" : "class"]: `grid ${className}`,
+          className: `grid ${className}`,
           label,
         },
         slotted
