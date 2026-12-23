@@ -3,6 +3,7 @@
 import { FieldGroup } from "@/components/FieldGroup";
 import { PageLayout } from "@/components/PageLayout";
 import { RadioGroup } from "@/components/RadioGroup";
+import { Shadow } from "@/components/Shadow";
 import {
   FormMode,
   FrameOrigins,
@@ -11,6 +12,8 @@ import {
 } from "@/definitions";
 import { useFormDefinition } from "@/hooks/useFormDefinition";
 import { FormResult, useFormResult } from "@/hooks/useFormResult";
+import { useShadow } from "@/hooks/useShadow";
+import { ShadowOptions } from "@/shadow";
 import { BUTTON_CLASS, CARD_CLASS, LINK_CLASS } from "@/components/styles";
 import { useLocalStorage } from "@/utils";
 import { useRef, useState } from "react";
@@ -45,6 +48,11 @@ export default function Form() {
   const [config, setConfig] = useFormDefinition();
   const [result, setResult] = useFormResult();
   const form = useRef<HTMLFormElement>(null);
+  const shadow = useShadow();
+  const main = useRef<HTMLElement>(null);
+  /* set when switching shadow mode, as it remounts the form: the options
+   * should neither lose the focus nor move */
+  const [minHeight, setMinHeight] = useState<number>();
 
   const [state, setState] = useLocalStorage<FormState>(
     "form_state",
@@ -55,7 +63,14 @@ export default function Form() {
 
   const hasFrameFields = config.form.fields.some((f) => f.type === "frame");
 
+  const onShadowChange = (value: string) => {
+    if (value === shadow.value) return;
+    setMinHeight(main.current?.offsetHeight);
+    shadow.update(value);
+  };
+
   const ajaxSubmit = async () => {
+    setMinHeight(undefined);
     try {
       const body = new FormData(form.current!);
       const next = body.get("next");
@@ -81,14 +96,21 @@ export default function Form() {
               if (valid) ajaxSubmit();
             },
           }
+        : shadow.config?.fields
+        ? {
+            /* a shadow button has no light DOM form owner */
+            type: "button",
+            onClick: () => form.current?.requestSubmit(),
+          }
         : { type: "submit" })}
     >
-      {config.form.submitText}
+      {shadow.config?.fields ? <slot /> : config.form.submitText}
     </button>
   );
 
   const formEl = (
     <form
+      key={shadow.value}
       ref={form}
       id={config.form.id}
       className="w-[min(20rem,calc(100vw-3.5rem))]"
@@ -121,6 +143,10 @@ export default function Form() {
       <input type="hidden" name="mode" value={state.mode} />
       <input type="hidden" name="status" value={state.status} />
 
+      {shadow.config && (
+        <input type="hidden" name="shadow" value={shadow.value} />
+      )}
+
       {config.form.next && (
         <input
           type="hidden"
@@ -135,9 +161,21 @@ export default function Form() {
         <FieldGroup
           fields={config.form.fields}
           frameOrigin={state.frameOrigin}
+          shadow={shadow}
+          noFocus={minHeight !== undefined}
         />
 
-        {submitEl}
+        {shadow.config?.fields ? (
+          <Shadow
+            tag="x-button"
+            config={shadow.config}
+            slotted={config.form.submitText}
+          >
+            {submitEl}
+          </Shadow>
+        ) : (
+          submitEl
+        )}
       </div>
     </form>
   );
@@ -146,6 +184,7 @@ export default function Form() {
     <PageLayout
       title={config.form.name}
       description={config.form.description}
+      main={{ ref: main, style: { minHeight } }}
       after={
         <aside
           aria-label="Options"
@@ -156,7 +195,10 @@ export default function Form() {
             <button
               type="button"
               className={LINK_CLASS}
-              onClick={() => setState(DEFAULT_STATE)}
+              onClick={() => {
+                setState(DEFAULT_STATE);
+                onShadowChange("");
+              }}
             >
               Reset
             </button>
@@ -172,6 +214,12 @@ export default function Form() {
             options={ResponseOptions}
             value={state.status}
             onChange={(status) => setState({ ...state, status })}
+          />
+          <RadioGroup
+            label="Shadow DOM"
+            options={ShadowOptions}
+            value={shadow.config ? shadow.value : ""}
+            onChange={onShadowChange}
           />
           {hasFrameFields && (
             <RadioGroup
@@ -196,7 +244,14 @@ export default function Form() {
         </div>
       )}
 
-      {result !== FormResult.SUCCESS && formEl}
+      {result !== FormResult.SUCCESS &&
+        (shadow.config?.form ? (
+          <Shadow key={shadow.value} tag="x-form" config={shadow.config}>
+            {formEl}
+          </Shadow>
+        ) : (
+          formEl
+        ))}
     </PageLayout>
   );
 }

@@ -1,14 +1,17 @@
 import { Field } from "@/components/Field";
+import { Shadow } from "@/components/Shadow";
 import { FormDefinition } from "@/definitions";
+import { ShadowConfig } from "@/shadow";
 import { FC } from "react";
 
 type Props = {
   fields: FormDefinition["fields"];
   noFocus?: boolean;
   frameOrigin?: string;
+  shadow?: { value: string; config: ShadowConfig | null };
 };
 
-export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin }) =>
+export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin, shadow }) =>
   fields.map((field, idx) => {
     switch (field.type) {
       case "separator":
@@ -20,7 +23,8 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin }) =>
 
       case "frame":
         const def = btoa(encodeURIComponent(JSON.stringify(field.form)));
-        const src = `${frameOrigin ?? ""}/frame?definition=${def}`;
+        const shadowParam = shadow?.config ? `&shadow=${shadow.value}` : "";
+        const src = `${frameOrigin ?? ""}/frame?definition=${def}${shadowParam}`;
         return (
           <div key={field.id}>
             <iframe
@@ -32,8 +36,21 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin }) =>
           </div>
         );
       default:
-        return (
+        const el = (
           <Field key={field.id} autoFocus={!noFocus && idx === 0} {...field} />
+        );
+
+        return shadow?.config?.fields ? (
+          <Shadow
+            key={field.id}
+            tag="x-field"
+            config={shadow.config}
+            label={field.label}
+          >
+            {el}
+          </Shadow>
+        ) : (
+          el
         );
     }
   });
