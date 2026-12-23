@@ -13,20 +13,19 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin }) =>
     switch (field.type) {
       case "separator":
         return (
-          <h3 className="underline w100 block" key={`section-${idx}`}>
+          <h3 className="pt-4 text-base font-semibold text-white" key={`section-${idx}`}>
             {field.label}
           </h3>
         );
 
       case "frame":
         const def = btoa(encodeURIComponent(JSON.stringify(field.form)));
-        const src = frameOrigin
-          ? `${frameOrigin}/frame?definition=${def}`
-          : `/frame?definition=${def}`;
+        const src = `${frameOrigin ?? ""}/frame?definition=${def}`;
         return (
-          <div className="sm:col-span-2" key={field.id}>
+          <div key={field.id}>
             <iframe
               id={field.id}
+              className="w-full"
               src={src}
               height={field.height}
             />

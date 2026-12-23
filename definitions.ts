@@ -6,12 +6,6 @@ export type FormMode =
   | "dynamic:ajax";
 export type ResponseStatus = 200 | 400 | 401 | 403 | 422 | 500;
 
-export const FormModes: { label: string; value: FormMode }[] = [
-  { label: "Submit [FormAction]", value: "form_submit:action" },
-  { label: "Submit [Ajax]", value: "form_submit:ajax" },
-  { label: "Dynamic [Ajax]", value: "dynamic:ajax" },
-];
-
 export const ResponseStatuses: { label: string; value: ResponseStatus }[] = [
   { label: "OK", value: 200 },
   { label: "Bad Request", value: 400 },
