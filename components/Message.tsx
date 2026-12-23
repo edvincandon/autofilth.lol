@@ -49,7 +49,7 @@ export const Message = () => (
         type="button"
         onClick={dismiss}
         aria-label="Dismiss message"
-        className="flex h-11 w-11 items-center justify-center rounded-2xl text-white/50 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
+        className="flex h-11 w-11 items-center justify-center rounded-2xl text-white/50 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white/60"
       >
         <svg
           aria-hidden
