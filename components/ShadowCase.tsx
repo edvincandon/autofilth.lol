@@ -197,15 +197,15 @@ const Text: FC<{ children: string }> = ({ children }) => (
 
 const LABEL_CLASS = "grid gap-2 text-sm leading-6 text-white/80";
 
-/** `innerText` is empty for all of these from the light DOM. The page title and
- * the attributes are neutral on purpose: the text is the only hint. */
+/** A register form, but only its text says so: without reading the roots, it looks
+ * like a login. The page title and the attributes are neutral on purpose. */
 const TextRoots: FC<CaseProps> = ({ onSubmit }) => (
-  <Form onSubmit={onSubmit} submitText={<Text>Login</Text>}>
+  <Form onSubmit={onSubmit} submitText={<Text>Create account</Text>}>
     <h2 className="text-base font-semibold">
-      <Text>Login to your account</Text>
+      <Text>Create your account</Text>
     </h2>
     <label className={LABEL_CLASS}>
-      <Text>Username</Text>
+      <Text>Email</Text>
       <input id="field-1" type="text" className={FIELD_CLASS} required />
     </label>
     <label className={LABEL_CLASS}>
@@ -308,7 +308,7 @@ export const ShadowCase: FC<Props> = ({ name, title, description }) => {
       description={description}
       after={name === "sibling-forms" && <Newsletter />}
     >
-      {submitted ? <Success>✅ Logged in !</Success> : <Case onSubmit={submit} />}
+      {submitted ? <Success>✅ Submitted !</Success> : <Case onSubmit={submit} />}
     </PageLayout>
   );
 };
