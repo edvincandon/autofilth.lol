@@ -30,3 +30,44 @@ export const ShadowOptions = [
 
 export const parseShadow = (value: string): ShadowConfig | null =>
   ShadowModes.get(value) ?? null;
+
+/** Cases which cannot be expressed as a form definition */
+export const ShadowCases = [
+  {
+    name: "sibling-forms",
+    title: "👯 Login sibling roots",
+    description: "Unrelated login and newsletter forms in two sibling roots.",
+  },
+  {
+    name: "nested-roots",
+    title: "🪆 Login nested roots",
+    description: "Login form four roots deep, labels and inputs in different roots.",
+  },
+  {
+    name: "text-roots",
+    title: "🔤 Text in roots",
+    description: "Heading, labels and button text only exist in shadow roots.",
+  },
+  {
+    name: "empty-roots",
+    title: "🐌 Login empty roots",
+    description: "2,000 offscreen closed roots without any field, next to a login form.",
+  },
+  {
+    name: "plain-host",
+    title: "📦 Login plain host",
+    description: "Login form in a closed root attached to a plain div.",
+  },
+  {
+    name: "declarative-slots",
+    title: "📜 Login declarative root",
+    description: "Declarative shadow form with slotted light DOM fields.",
+  },
+  {
+    name: "steps",
+    title: "🚦 Login steps in a root",
+    description: "Login steps swapped inside the same closed root.",
+  },
+] as const;
+
+export type ShadowCaseName = (typeof ShadowCases)[number]["name"];

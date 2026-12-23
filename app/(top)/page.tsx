@@ -1,6 +1,7 @@
 import { FormLink } from "@/components/FormLink";
 import { CARD_CLASS } from "@/components/styles";
 import { FormDefinitions } from "@/definitions";
+import { ShadowCases } from "@/shadow";
 
 const FormLinks = FormDefinitions.map((form) => ({
   href: `/form?definition=${btoa(encodeURIComponent(JSON.stringify(form)))}`,
@@ -34,6 +35,13 @@ const Sections = [
         description: "Test WebAuthn registration and authentication",
       },
     ],
+  },
+  {
+    title: "Shadow DOM",
+    links: ShadowCases.map(({ name, ...link }) => ({
+      ...link,
+      href: `/shadow/${name}`,
+    })),
   },
 ].filter(({ links }) => links.length > 0);
 
