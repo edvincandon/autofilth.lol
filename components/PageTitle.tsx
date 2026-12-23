@@ -1,4 +1,4 @@
-import { splitEmoji } from "@/emoji";
+import { splitEmoji } from "@/lib/emoji";
 import { FC } from "react";
 
 type Props = { title: string; description: string };

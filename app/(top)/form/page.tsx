@@ -9,13 +9,13 @@ import {
   FrameOrigins,
   ResponseStatus,
   ResponseStatuses,
-} from "@/definitions";
+} from "@/lib/definitions";
 import { useFormDefinition } from "@/hooks/useFormDefinition";
 import { FormResult, useFormResult } from "@/hooks/useFormResult";
 import { useShadow } from "@/hooks/useShadow";
-import { ShadowOptions } from "@/shadow";
+import { ShadowOptions } from "@/lib/shadow";
 import { BUTTON_CLASS, CARD_CLASS, LINK_CLASS } from "@/components/styles";
-import { useLocalStorage } from "@/utils";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useRef, useState } from "react";
 
 type FormState = { mode: FormMode; status: ResponseStatus; frameOrigin: string };

@@ -1,4 +1,4 @@
-import { FormFieldDefinition } from "@/definitions";
+import { FormFieldDefinition } from "@/lib/definitions";
 import { FIELD_CLASS } from "@/components/styles";
 import { FC, useEffect, useRef } from "react";
 

@@ -4,8 +4,8 @@ import { Field } from "@/components/Field";
 import { PageLayout } from "@/components/PageLayout";
 import { Shadow, copyPageStyles } from "@/components/Shadow";
 import { BUTTON_CLASS, CARD_CLASS, FIELD_CLASS } from "@/components/styles";
-import { FormFieldDefinition } from "@/definitions";
-import { ShadowCaseName } from "@/shadow";
+import { FormFieldDefinition } from "@/lib/definitions";
+import { ShadowCaseName } from "@/lib/shadow";
 import { FC, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 const EMPTY_ROOTS = 2_000;

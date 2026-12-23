@@ -1,4 +1,4 @@
-import { useLocalStorage } from "@/utils";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useState } from "react";
 
 export type WebAuthnCredential = {

@@ -1,4 +1,4 @@
-import { ShadowConfig, SHADOW_LATE_MS } from "@/shadow";
+import { ShadowConfig, SHADOW_LATE_MS } from "@/lib/shadow";
 import { FC, ReactNode, createElement, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 

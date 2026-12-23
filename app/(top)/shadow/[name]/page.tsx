@@ -1,5 +1,5 @@
 import { ShadowCase } from "@/components/ShadowCase";
-import { ShadowCases } from "@/shadow";
+import { ShadowCases } from "@/lib/shadow";
 import { notFound } from "next/navigation";
 
 type Props = { params: { name: string } };

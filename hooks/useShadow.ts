@@ -1,4 +1,4 @@
-import { parseShadow } from "@/shadow";
+import { parseShadow } from "@/lib/shadow";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
