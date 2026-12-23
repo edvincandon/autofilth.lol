@@ -1,7 +1,7 @@
 import { FormLink } from "@/components/FormLink";
 import { CARD_CLASS } from "@/components/styles";
-import { FormDefinitions } from "@/definitions";
-import { ShadowCases } from "@/shadow";
+import { FormDefinitions } from "@/lib/definitions";
+import { ShadowCases } from "@/lib/shadow";
 
 const FormLinks = FormDefinitions.map((form) => ({
   href: `/form?definition=${btoa(encodeURIComponent(JSON.stringify(form)))}`,

@@ -1,7 +1,7 @@
 import { Field } from "@/components/Field";
 import { Shadow } from "@/components/Shadow";
-import { FormDefinition } from "@/definitions";
-import { ShadowConfig } from "@/shadow";
+import { FormDefinition } from "@/lib/definitions";
+import { ShadowConfig } from "@/lib/shadow";
 import { FC } from "react";
 
 type Props = {
