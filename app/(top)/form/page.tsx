@@ -32,11 +32,20 @@ const ModeOptions: { label: string; hint: string; value: FormMode }[] = [
   { label: "Dynamic", hint: "no submit event", value: "dynamic:ajax" },
 ];
 
+/** Subdomain only, the hint has the full domain */
+const frameLabel = (label: string, value: string) => {
+  if (!value) return "Same";
+  return label === "autofilth.lol" ? "Apex" : label.split(".")[0];
+};
+
 const FrameOptions = FrameOrigins.map(({ label, value }) => ({
-  label: value ? label.replace(".autofilth.lol", "") : "Same",
+  label: frameLabel(label, value),
   hint: label,
   value,
 }));
+
+/** Longer forms are on two columns on desktop */
+const MAX_SINGLE_COLUMN_FIELDS = 4;
 
 const DEFAULT_STATE: FormState = {
   mode: "form_submit:action",
@@ -61,6 +70,7 @@ export default function Form() {
 
   if (!config) return window.location.replace("/");
 
+  const wide = config.form.fields.length > MAX_SINGLE_COLUMN_FIELDS;
   const hasFrameFields = config.form.fields.some((f) => f.type === "frame");
 
   const onShadowChange = (value: string) => {
@@ -87,7 +97,7 @@ export default function Form() {
 
   const submitEl = (
     <button
-      className={`mt-2 ${BUTTON_CLASS}`}
+      className={`col-span-full mt-2 ${BUTTON_CLASS}`}
       {...(state.mode === "dynamic:ajax"
         ? {
             type: "button",
@@ -113,7 +123,7 @@ export default function Form() {
       key={shadow.value}
       ref={form}
       id={config.form.id}
-      className="w-[min(20rem,calc(100vw-3.5rem))]"
+      className="w-full"
       {...(() => {
         switch (state.mode) {
           case "form_submit:action":
@@ -157,7 +167,7 @@ export default function Form() {
         />
       )}
 
-      <div className="grid grid-cols-1 gap-y-6">
+      <div className={`grid gap-x-4 gap-y-6 ${wide ? "md:grid-cols-2" : ""}`}>
         <FieldGroup
           fields={config.form.fields}
           frameOrigin={state.frameOrigin}
@@ -168,6 +178,7 @@ export default function Form() {
         {shadow.config?.fields ? (
           <Shadow
             tag="x-button"
+            className="col-span-full"
             config={shadow.config}
             slotted={config.form.submitText}
           >
@@ -184,6 +195,7 @@ export default function Form() {
     <PageLayout
       title={config.form.name}
       description={config.form.description}
+      wide={wide}
       main={{ ref: main, style: { minHeight } }}
       after={
         <aside
@@ -246,7 +258,12 @@ export default function Form() {
 
       {result !== FormResult.SUCCESS &&
         (shadow.config?.form ? (
-          <Shadow key={shadow.value} tag="x-form" config={shadow.config}>
+          <Shadow
+            key={shadow.value}
+            tag="x-form"
+            className="w-full"
+            config={shadow.config}
+          >
             {formEl}
           </Shadow>
         ) : (

@@ -16,7 +16,7 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin, shadow }) 
     switch (field.type) {
       case "separator":
         return (
-          <h3 className="pt-4 text-base font-semibold text-white" key={`section-${idx}`}>
+          <h3 className="col-span-full pt-4 text-base font-semibold text-white" key={`section-${idx}`}>
             {field.label}
           </h3>
         );
@@ -26,7 +26,7 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin, shadow }) 
         const shadowParam = shadow?.config ? `&shadow=${shadow.value}` : "";
         const src = `${frameOrigin ?? ""}/frame?definition=${def}${shadowParam}`;
         return (
-          <div key={field.id}>
+          <div key={field.id} className="col-span-full">
             <iframe
               id={field.id}
               className="w-full"

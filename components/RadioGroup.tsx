@@ -52,7 +52,7 @@ export const RadioGroup = <T extends string | number>({
         role="radiogroup"
         aria-labelledby={id}
         onKeyDown={onKeyDown}
-        className="flex flex-wrap gap-1 rounded-xl bg-white/[0.05] p-1"
+        className="flex gap-1 rounded-xl bg-white/[0.05] p-1"
       >
         {options.map((option, idx) => (
           <button
@@ -62,7 +62,7 @@ export const RadioGroup = <T extends string | number>({
             aria-checked={idx === selected}
             tabIndex={idx === selected ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className="min-h-[44px] flex-auto rounded-lg px-2 text-xs text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60 aria-checked:bg-white/[0.16] aria-checked:font-medium aria-checked:text-white sm:min-h-[32px]"
+            className="min-h-[44px] flex-auto rounded-lg px-1 text-xs text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60 aria-checked:bg-white/[0.16] aria-checked:font-medium aria-checked:text-white sm:min-h-[32px]"
           >
             {option.label}
           </button>
