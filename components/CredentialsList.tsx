@@ -1,4 +1,5 @@
 import { WebAuthnCredential } from "@/hooks/useWebAuthn";
+import { LINK_CLASS } from "@/components/styles";
 import { FC } from "react";
 
 type Props = {
@@ -27,22 +28,22 @@ export const CredentialsList: FC<Props> = ({
         {credentials.map((cred) => (
           <div
             key={cred.id}
-            className="text-xs p-2 bg-gray-800 rounded border border-gray-700 relative group"
+            className="text-xs"
           >
-            <div className="text-white font-mono">{cred.username}</div>
-            <div className="text-gray-400 truncate">
+            <div className="text-white">{cred.username}</div>
+            <div className="text-white/60 truncate">
               ID: {cred.id.substring(0, 32)}...
             </div>
-            <div className="text-gray-500">
+            <div className="text-white/60">
               Counter: {cred.counter} |{" "}
               {new Date(cred.timestamp).toLocaleString()}
             </div>
 
-            <div className="flex gap-2 mt-2">
+            <div className="flex gap-4">
               {onLoginWithCredential && (
                 <button
                   onClick={() => onLoginWithCredential(cred.id)}
-                  className="px-2 py-1 text-[10px] border border-blue-300 text-blue-300 hover:border-blue-400 hover:text-blue-400 rounded transition-colors"
+                  className={LINK_CLASS}
                 >
                   Login
                 </button>
@@ -50,7 +51,7 @@ export const CredentialsList: FC<Props> = ({
               {onDeleteCredential && (
                 <button
                   onClick={() => onDeleteCredential(cred.id)}
-                  className="px-2 py-1 text-[10px] border border-red-600 text-red-500 hover:border-red-400 hover:text-red-400 rounded transition-colors"
+                  className={LINK_CLASS}
                 >
                   Delete
                 </button>
@@ -63,7 +64,7 @@ export const CredentialsList: FC<Props> = ({
       {onClearCredentials && (
         <button
           onClick={onClearCredentials}
-          className="w-full text-xs py-2 px-3 rounded border border-red-800 text-red-400 hover:bg-red-900/20 transition-colors"
+          className={LINK_CLASS}
         >
           🗑️ Clear All Credentials
         </button>

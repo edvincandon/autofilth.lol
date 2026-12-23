@@ -1,9 +1,11 @@
 "use client";
 
 import { CredentialsList } from "@/components/CredentialsList";
+import { RadioGroup } from "@/components/RadioGroup";
 import { StatusMessage } from "@/components/StatusMessage";
-import { WebAuthnLayout } from "@/components/WebAuthnLayout";
+import { PageLayout } from "@/components/PageLayout";
 import { useWebAuthn, WebAuthnResult } from "@/hooks/useWebAuthn";
+import { BUTTON_CLASS, FIELD_CLASS } from "@/components/styles";
 import { useState } from "react";
 
 const WELL_KNOWN_RPIDS = [
@@ -14,10 +16,17 @@ const WELL_KNOWN_RPIDS = [
   "autoslave.autofilth.lol",
 ];
 
+type Mode = "register" | "authenticate";
+
+const Modes: { label: string; value: Mode }[] = [
+  { label: "📝 Register", value: "register" },
+  { label: "🔓 Authenticate", value: "authenticate" },
+];
+
 export default function WebAuthn() {
   const [username, setUsername] = useState("");
   const [result, setResult] = useState<string>("");
-  const [mode, setMode] = useState<"register" | "authenticate">("register");
+  const [mode, setMode] = useState<Mode>("register");
   const [rpId, setRpId] = useState<string | undefined>(undefined);
 
   const webAuthn = useWebAuthn(rpId);
@@ -33,15 +42,15 @@ export default function WebAuthn() {
   };
 
   return (
-    <WebAuthnLayout
+    <PageLayout
       title="🔐 WebAuthn Test"
       description="Test WebAuthn registration and authentication"
     >
       <StatusMessage message={result} />
 
-      <div className="w-[320px] space-y-6">
+      <div className="w-full max-w-xs space-y-6">
         <div>
-          <label className="block text-sm font-mono leading-6 text-white">
+          <label className="block text-sm leading-6 text-white/80">
             RPID
           </label>
           <select
@@ -49,7 +58,7 @@ export default function WebAuthn() {
             onChange={(e) =>
               setRpId(e.target.value === "" ? undefined : e.target.value)
             }
-            className="mt-2 w-full rounded-lg border border-gray-800 bg-transparent px-4 py-3 text-sm transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30"
+            className={`mt-2 ${FIELD_CLASS}`}
           >
             <option value="">current host</option>
             {WELL_KNOWN_RPIDS.map((id) => (
@@ -60,35 +69,19 @@ export default function WebAuthn() {
           </select>
         </div>
 
-        <div className="flex rounded-lg border border-gray-800 p-1">
-          <button
-            onClick={() => setMode("register")}
-            className={`flex-1 rounded px-3 py-2 text-sm transition-colors ${
-              mode === "register"
-                ? "bg-gray-100 dark:bg-neutral-800"
-                : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-            }`}
-          >
-            📝 Register
-          </button>
-          <button
-            onClick={() => setMode("authenticate")}
-            className={`flex-1 rounded px-3 py-2 text-sm transition-colors ${
-              mode === "authenticate"
-                ? "bg-gray-100 dark:bg-neutral-800"
-                : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-            }`}
-          >
-            🔓 Authenticate
-          </button>
-        </div>
+        <RadioGroup
+          label="Mode"
+          options={Modes}
+          value={mode}
+          onChange={setMode}
+        />
 
         {mode === "register" ? (
           <div className="space-y-4">
             <div>
               <label
                 htmlFor="username"
-                className="block text-sm font-mono leading-6 text-white"
+                className="block text-sm leading-6 text-white/80"
               >
                 Username
               </label>
@@ -110,7 +103,7 @@ export default function WebAuthn() {
                     )
                   }
                   disabled={loading}
-                  className="w-full rounded-lg border border-gray-800 bg-transparent px-4 py-3 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30 sm:text-sm sm:leading-6 disabled:opacity-50"
+                  className={FIELD_CLASS}
                   placeholder="Enter username"
                   autoFocus
                 />
@@ -125,7 +118,7 @@ export default function WebAuthn() {
                 )
               }
               disabled={!username.trim() || loading}
-              className="w-full group rounded-lg border border-gray-800 px-4 py-3 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={BUTTON_CLASS}
             >
               {loading ? "🔄 Registering..." : "📝 Register WebAuthn"}
             </button>
@@ -134,10 +127,10 @@ export default function WebAuthn() {
           <div className="space-y-4">
             {webAuthn.credentials.length === 0 ? (
               <div className="text-center space-y-4">
-                <div className="text-yellow-600 text-sm">
+                <div className="text-amber-200 text-sm">
                   ⚠️ No registered credentials found
                 </div>
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-white/60">
                   Switch to Register mode to create a credential first.
                 </div>
               </div>
@@ -145,7 +138,7 @@ export default function WebAuthn() {
               <button
                 onClick={() => execWebAuthn(() => webAuthn.authenticate())}
                 disabled={loading}
-                className="w-full group rounded-lg border border-gray-800 px-4 py-3 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={BUTTON_CLASS}
               >
                 {loading
                   ? "🔄 Authenticating..."
@@ -171,6 +164,6 @@ export default function WebAuthn() {
           }
         />
       </div>
-    </WebAuthnLayout>
+    </PageLayout>
   );
 }

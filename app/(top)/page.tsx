@@ -1,40 +1,76 @@
-import { FormCard } from "@/components/FormCard";
+import { FormLink } from "@/components/FormLink";
+import { CARD_CLASS } from "@/components/styles";
 import { FormDefinitions } from "@/definitions";
+import { ShadowCases } from "@/shadow";
+
+const FormLinks = FormDefinitions.map((form) => ({
+  href: `/form?definition=${btoa(encodeURIComponent(JSON.stringify(form)))}`,
+  title: form.name,
+  description: form.description,
+}));
+
+const Groups = [
+  { title: "Login", match: /login|otp/i },
+  { title: "Register", match: /register/i },
+  { title: "Password", match: /password/i },
+  { title: "Identity & payment", match: /identity|payment|checkout/i },
+  { title: "Other", match: /./ },
+];
+
+/* a form goes in the first group matching its name */
+const groupOf = (name: string) =>
+  Groups.find(({ match }) => match.test(name))?.title;
+
+const Sections = [
+  ...Groups.map(({ title }) => ({
+    title,
+    links: FormLinks.filter((link) => groupOf(link.title) === title),
+  })),
+  {
+    title: "WebAuthn",
+    links: [
+      {
+        href: "/webauthn",
+        title: "🔐 WebAuthn Test",
+        description: "Test WebAuthn registration and authentication",
+      },
+    ],
+  },
+  {
+    title: "Shadow DOM",
+    links: ShadowCases.map(({ name, ...link }) => ({
+      ...link,
+      href: `/shadow/${name}`,
+    })),
+  },
+].filter(({ links }) => links.length > 0);
 
 export default function Home() {
   return (
-    <main className="flex  flex-col items-center py-24 px-8 font-mono">
-      <span className="text-sm text-center max-w-sm mb-10">
+    <main className="flex flex-col items-center px-3 py-6 sm:px-8 sm:py-10">
+      <span className="text-sm text-center max-w-sm mb-8 leading-6 text-white/70">
         {`Use these forms to test your password manager's Auto`}
-        <strong>filth</strong>™️
+        <strong>filth</strong>™︎
         <sup>(1)</sup> capabilities and check its Heu
-        <strong>filth</strong>stics™️<sup>(2)</sup>
+        <strong>filth</strong>stics™︎<sup>(2)</sup>
       </span>
-      <div className="grid gap-5 max-w-5xl w-full lg:mb-0 lg:grid-cols-3 text-left">
-        {FormDefinitions.map((form, idx) => {
-          const definition = btoa(encodeURIComponent(JSON.stringify(form)));
-
-          return (
-            <FormCard
-              key={`form-${idx}`}
-              href={`/form?definition=${definition}`}
-              title={form.name}
-              description={form.description}
-            />
-          );
-        })}
-
-        <FormCard
-          href="/webauthn"
-          title="🔐 WebAuthn Test"
-          description="Test WebAuthn registration and authentication"
-        />
+      <div className="flex w-full max-w-3xl flex-col gap-6">
+        {Sections.map(({ title, links }) => (
+          <section key={title}>
+            <h2 className="mb-2 px-5 text-xs font-medium text-white/60">{title}</h2>
+            <div className={`grid gap-1 p-2 sm:grid-cols-2 ${CARD_CLASS}`}>
+              {links.map((link) => (
+                <FormLink key={link.href} {...link} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
 
-      <div className="max-w-3xl flex flex-col text-xs mt-16 gap-8 text-gray-200">
+      <div className="max-w-3xl flex flex-col text-xs mt-12 gap-6 px-5 leading-5 text-white/50">
         <blockquote>
-          <strong className="text-white">
-            <sup>(1) </sup>Autofilth™️
+          <strong className="text-white/80">
+            <sup>(1) </sup>Autofilth™︎
           </strong>{" "}
           <em>(aw-toh-filth)</em>: The intricate art of algorithmic acrobatics
           wherein digital minions attempt to predict and populate form fields
@@ -43,8 +79,8 @@ export default function Home() {
           cyborg clowns.
         </blockquote>
         <blockquote>
-          <strong className="text-white">
-            <sup>(2) </sup>Heufilthstics™️
+          <strong className="text-white/80">
+            <sup>(2) </sup>Heufilthstics™︎
           </strong>{" "}
           <em>(hyoo-filth-stiks)</em>: The esoteric science of heuristic filth
           analysis, wherein the algorithmic equivalent of a detective with a
@@ -55,7 +91,7 @@ export default function Home() {
         </blockquote>
 
         <blockquote>
-          <strong className="text-black">Help me</strong>
+          <strong className="text-[#0b0d1a]">Help me</strong>
         </blockquote>
       </div>
     </main>
