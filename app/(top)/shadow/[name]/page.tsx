@@ -1,12 +1,15 @@
 import { ShadowCase } from "@/components/ShadowCase";
 import { ShadowCases } from "@/lib/shadow";
-import { notFound } from "next/navigation";
 
-type Props = { params: { name: string } };
+type Props = { params: Promise<{ name: string }> };
 
-export default function ShadowPage({ params }: Props) {
-  const definition = ShadowCases.find(({ name }) => name === params.name);
-  if (!definition) notFound();
+/** Any other name is a 404 */
+export const dynamicParams = false;
+export const generateStaticParams = () => ShadowCases.map(({ name }) => ({ name }));
+
+export default async function ShadowPage({ params }: Props) {
+  const { name } = await params;
+  const definition = ShadowCases.find((shadowCase) => shadowCase.name === name)!;
 
   return <ShadowCase {...definition} />;
 }

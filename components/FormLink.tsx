@@ -13,7 +13,7 @@ export const FormLink: FC<Props> = ({ href, title, description }) => {
   return (
     <a
       href={href}
-      className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/[0.07] active:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
+      className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/[0.07] active:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-white/60"
       rel="noopener noreferrer"
     >
       <span className="w-8 shrink-0 text-center text-2xl leading-none">

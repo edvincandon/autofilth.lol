@@ -1,50 +1,47 @@
-import { useState, useEffect, useRef, SetStateAction, Dispatch } from "react";
+import { SetStateAction, useCallback, useMemo, useSyncExternalStore } from "react";
 
-function getStorageValue<T>(key: string): T|null {
-  if (typeof window === "undefined") {
-    return null;
-  }
+const listeners = new Set<() => void>();
 
-  const saved = localStorage.getItem(key);
-  if (saved === null) {
-    return null;
-  }
+/* `storage` events only fire in the other tabs */
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+};
 
+const parse = <T>(item: string | null, defaultValue: T): T => {
+  if (item === null) return defaultValue;
   try {
-    return JSON.parse(saved) as T;
+    return JSON.parse(item) as T;
   } catch (err) {
     console.warn(err);
-    return null;
+    return defaultValue;
   }
-}
+};
 
-export const useLocalStorage = <T>(key: string, defaultValue: T): [T, Dispatch<SetStateAction<T>>] => {
-  const mounted = useRef(false);
-  const [value, setValue] = useState<T>(defaultValue);
+export const useLocalStorage = <T>(key: string, defaultValue: T) => {
+  const item = useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(key),
+    () => null
+  );
 
-  useEffect(() => {
-    if (!mounted.current) {
-      return;
-    }
+  const value = useMemo(() => parse(item, defaultValue), [item, defaultValue]);
 
-    if (value === null || value === undefined) {
-      localStorage.removeItem(key);
-    } else {
-      localStorage.setItem(key, JSON.stringify(value));
-    }
-  }, [key, value]);
+  const setValue = useCallback(
+    (action: SetStateAction<T>) => {
+      const next =
+        action instanceof Function
+          ? action(parse(localStorage.getItem(key), defaultValue))
+          : action;
+      localStorage.setItem(key, JSON.stringify(next));
+      listeners.forEach((listener) => listener());
+    },
+    [key, defaultValue]
+  );
 
-  useEffect(() => {
-    const persistedValue = getStorageValue<T>(key);
-
-    if (persistedValue !== null && JSON.stringify(persistedValue) !== JSON.stringify(value)) {
-      setValue(persistedValue);
-    }
-
-    if (!mounted.current) {
-      mounted.current = true;
-    }
-  }, [key, defaultValue, value]);
-
-  return [value, setValue];
+  return [value, setValue] as const;
 };
