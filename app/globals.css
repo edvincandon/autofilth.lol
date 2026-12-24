@@ -17,18 +17,45 @@
     background: #0b0d1a;
   }
 
-  /* Fixed, and taller than the visible area so that mobile URL bars don't resize
-   * it. This is what the glass cards let through. */
+  /* What the glass cards let through. iOS clips fixed elements to the area
+   * between the status and URL bars, but the page scrolls under them: this is a
+   * sticky layer in the page instead, bleeding on both sides of the screen. */
   .backdrop {
-    position: fixed;
-    inset: 0 0 auto;
+    --bleed: 8rem;
+    position: absolute;
+    inset: calc(-1 * var(--bleed)) 0 0;
     z-index: -20;
-    height: 100vh;
-    height: 100lvh;
+    overflow: clip;
     pointer-events: none;
-    background: radial-gradient(70rem 36rem at 50% -8rem, #3d3a8c99, transparent 70%),
+  }
+
+  .backdrop > div {
+    position: sticky;
+    top: calc(-1 * var(--bleed));
+    height: calc(100vh + 2 * var(--bleed));
+    height: calc(100lvh + 2 * var(--bleed));
+    background: radial-gradient(70rem 36rem at 50% 0, #3d3a8c99, transparent 70%),
       radial-gradient(40rem 34rem at 100% 75%, #5b3a9a4d, transparent 70%),
       radial-gradient(44rem 38rem at 0% 100%, #1c5a8566, transparent 70%);
+  }
+
+  /* Nothing can be painted past the ends of the page, where iOS shows the body
+   * color under its bars: fade into it rather than ending on a hard edge. */
+  @supports (-webkit-touch-callout: none) {
+    .backdrop::before,
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: var(--bleed) 0 auto;
+      z-index: 1;
+      height: 8rem;
+      background: linear-gradient(#0b0d1a, #0b0d1a00);
+    }
+
+    .backdrop::after {
+      inset: auto 0 0;
+      transform: scaleY(-1);
+    }
   }
 
   /* the options popup would inherit the translucent field background */

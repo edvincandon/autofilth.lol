@@ -89,10 +89,6 @@ export default function Home() {
           a pinch of algorithmic absurdity to navigate the labyrinth of
           developer-generated entropy.
         </blockquote>
-
-        <blockquote>
-          <strong className="text-[#0b0d1a]">Help me</strong>
-        </blockquote>
       </div>
     </main>
   );
