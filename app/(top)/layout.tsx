@@ -18,9 +18,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={inter.className}>
-        <div aria-hidden className="backdrop" />
-        <Snow />
+      <body className={`${inter.className} relative min-h-lvh`}>
+        <div aria-hidden className="backdrop">
+          <div>
+            <Snow />
+          </div>
+        </div>
         <Header />
         {children}
       </body>

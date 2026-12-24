@@ -110,8 +110,7 @@ export const Snow = () => {
   return (
     <canvas
       ref={ref}
-      aria-hidden
-      className="pointer-events-none fixed left-0 top-0 -z-10"
+      className="absolute left-0 top-0"
     />
   );
 };
