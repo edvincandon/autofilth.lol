@@ -7,6 +7,8 @@ const CELL = 10;
 const TICK_MS = 90;
 const MAX_FLAKES = 220;
 const AREA_PER_FLAKE = 7_000;
+/** The backdrop starts above the screen: `--bleed` in globals.css */
+const BLEED = 128;
 
 /** Pixels lit in a cell, from far to near */
 const SHAPES = [
@@ -78,7 +80,7 @@ export const Snow = () => {
        * for the whole screen once, and leave it alone until the width changes */
       if (window.innerWidth === width) return;
       width = window.innerWidth;
-      const height = Math.max(window.innerHeight, window.screen.height);
+      const height = Math.max(window.innerHeight, window.screen.height) + BLEED;
       const ratio = Math.min(window.devicePixelRatio, 2);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -108,9 +110,6 @@ export const Snow = () => {
   }, []);
 
   return (
-    <canvas
-      ref={ref}
-      className="absolute left-0 top-0"
-    />
+    <canvas ref={ref} className="absolute left-0 top-0" />
   );
 };
