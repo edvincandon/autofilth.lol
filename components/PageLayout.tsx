@@ -1,5 +1,5 @@
 import { CARD_CLASS } from "@/components/styles";
-import { ComponentPropsWithRef, FC, ReactNode } from "react";
+import { FC, ReactNode } from "react";
 
 type Props = {
   title: string;
@@ -9,7 +9,6 @@ type Props = {
   after?: ReactNode;
   /** more room on desktop, for forms on two columns */
   wide?: boolean;
-  main?: Pick<ComponentPropsWithRef<"main">, "ref" | "style">;
 };
 
 export const PageLayout: FC<Props> = ({
@@ -18,7 +17,6 @@ export const PageLayout: FC<Props> = ({
   children,
   after,
   wide,
-  main,
 }) => (
   <div
     className={`mx-auto flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 py-6 sm:py-10 ${
@@ -26,7 +24,6 @@ export const PageLayout: FC<Props> = ({
     }`}
   >
     <main
-      {...main}
       className={`flex flex-col items-center gap-6 px-4 py-6 ${CARD_CLASS}`}
     >
       <div className="w-full">

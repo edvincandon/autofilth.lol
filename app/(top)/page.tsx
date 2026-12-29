@@ -1,31 +1,23 @@
 import { FormLink } from "@/components/FormLink";
 import { CARD_CLASS } from "@/components/styles";
-import { FormDefinitions } from "@/lib/definitions";
+import { FormDefinitions, FormGroup } from "@/lib/definitions";
 import { ShadowCases } from "@/lib/shadow";
 
-const FormLinks = FormDefinitions.map((form) => ({
-  href: `/form?definition=${btoa(encodeURIComponent(JSON.stringify(form)))}`,
-  icon: form.icon,
-  title: form.name,
-  description: form.description,
-}));
-
-const Groups = [
-  { title: "Login", match: /login|otp/i },
-  { title: "Register", match: /register/i },
-  { title: "Password", match: /password/i },
-  { title: "Identity & payment", match: /identity|payment|checkout/i },
-  { title: "Other", match: /./ },
+const Groups: FormGroup[] = [
+  "Login",
+  "Register",
+  "Password",
+  "Identity & payment",
 ];
 
-/* a form goes in the first group matching its name */
-const groupOf = (name: string) =>
-  Groups.find(({ match }) => match.test(name))?.title;
-
 const Sections = [
-  ...Groups.map(({ title }) => ({
-    title,
-    links: FormLinks.filter((link) => groupOf(link.title) === title),
+  ...Groups.map((group) => ({
+    title: group as string,
+    links: FormDefinitions.flatMap(({ home, slug, name, description }) =>
+      home?.group === group
+        ? { href: `/form/${slug}`, icon: home.icon, title: name, description }
+        : []
+    ),
   })),
   {
     title: "WebAuthn",
@@ -45,7 +37,7 @@ const Sections = [
       href: `/shadow/${name}`,
     })),
   },
-].filter(({ links }) => links.length > 0);
+];
 
 export default function Home() {
   return (

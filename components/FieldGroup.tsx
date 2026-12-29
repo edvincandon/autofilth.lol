@@ -22,9 +22,8 @@ export const FieldGroup: FC<Props> = ({ fields, noFocus, frameOrigin, shadow }) 
         );
 
       case "frame":
-        const def = btoa(encodeURIComponent(JSON.stringify(field.form)));
-        const shadowParam = shadow?.config ? `&shadow=${shadow.value}` : "";
-        const src = `${frameOrigin ?? ""}/frame?definition=${def}${shadowParam}`;
+        const search = shadow?.config ? `?shadow=${shadow.value}` : "";
+        const src = `${frameOrigin ?? ""}/frame/${field.frame}${search}`;
         return (
           <div key={field.id} className="col-span-full">
             <iframe

@@ -47,21 +47,28 @@ export type FormSectionSeparator = {
 
 export type FormFrameDefinition = {
   id: string;
-  form: FormDefinition;
+  frame: FrameName;
   type: "frame";
   height: number;
 };
 
+export type FormGroup = "Login" | "Register" | "Password" | "Identity & payment";
+
 export type FormDefinition = {
-  icon: string;
-  name: string;
+  /** in the URL: `/form/[slug]` */
+  slug: string;
+  /** `id` attribute of the form, password managers may use it as a hint */
   id: string;
+  /** link on the home page, only for the first step of a form */
+  home?: { group: FormGroup; icon: string };
+  name: string;
   description: string;
   submitText: string;
   errorText: string;
   okText?: string;
   fields: (FormFieldDefinition | FormSectionSeparator | FormFrameDefinition)[];
-  next?: FormDefinition;
+  /** slug of the next step */
+  next?: string;
 };
 
 const UsernameField: FormFieldDefinition = {
@@ -252,20 +259,26 @@ const IdentitySection: FormFieldDefinition[] = [
 const prefixIds = (prefix: string, fields: FormFieldDefinition[]) =>
   fields.map((field) => ({ ...field, id: `${prefix}-${field.id}` }));
 
-const IFrameForm = (fields: FormFieldDefinition[]): FormDefinition => ({
-  id: "",
-  icon: "",
-  name: "",
-  description: "",
-  submitText: "",
-  errorText: "",
-  fields,
-});
+/** Fields rendered in a sub-frame: `/frame/[name]` */
+export const Frames = {
+  login: [EmailField, CurrentPasswordField],
+  register: [EmailField, NewPasswordField, ConfirmPasswordField],
+  payment: [
+    CCNumberField,
+    CCSecurityField,
+    CCExpMonthSelectField,
+    CCExpYearSelectField,
+  ],
+  checkout: [CCNumberField, CCSecurityField, CCExpField],
+} satisfies Record<string, FormFieldDefinition[]>;
+
+export type FrameName = keyof typeof Frames;
 
 export const FormDefinitions: FormDefinition[] = [
   {
+    slug: "login-username",
     id: "login",
-    icon: "👤",
+    home: { group: "Login", icon: "👤" },
     name: "Login username",
     description: "Login form with required username and password fields.",
     fields: [UsernameField, CurrentPasswordField],
@@ -274,8 +287,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Logged in !",
   },
   {
+    slug: "login-email",
     id: "login",
-    icon: "📧",
+    home: { group: "Login", icon: "📧" },
     name: "Login email",
     description: "Login form with required email and password fields.",
     fields: [EmailField, CurrentPasswordField],
@@ -284,56 +298,62 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Logged in !",
   },
   {
+    slug: "login-2-steps",
     id: "login",
-    icon: "🚦",
+    home: { group: "Login", icon: "🚦" },
     name: "Login steps (1/2)",
     description: "Login form with OTP validation in 2 steps.",
     fields: [EmailField, CurrentPasswordField],
     submitText: "Continue",
     errorText: "❌ Invalid username",
-    next: {
-      id: "login",
-      icon: "🚦",
-      name: "Login steps (2/2)",
-      description: "Confirm with your 2FA-linked device",
-      fields: [OTPField],
-      submitText: "Continue",
-      errorText: "❌ Invalid OTP Code",
-      okText: "✅ Logged in !",
-    },
+    next: "login-2-steps-otp",
   },
   {
+    slug: "login-2-steps-otp",
     id: "login",
-    icon: "🚦",
+    name: "Login steps (2/2)",
+    description: "Confirm with your 2FA-linked device",
+    fields: [OTPField],
+    submitText: "Continue",
+    errorText: "❌ Invalid OTP Code",
+    okText: "✅ Logged in !",
+  },
+  {
+    slug: "login-3-steps",
+    id: "login",
+    home: { group: "Login", icon: "🚦" },
     name: "Login steps (1/3)",
     description:
       "Login form with email, password and OTP validation in 3 steps.",
     fields: [EmailField],
     submitText: "Continue",
     errorText: "❌ Invalid username",
-    next: {
-      id: "login",
-      icon: "🚦",
-      name: "Login steps (2/3)",
-      description: "Please enter your password to continue",
-      fields: [CurrentPasswordField],
-      submitText: "Log in",
-      errorText: "❌ Invalid password",
-      next: {
-        id: "login",
-        icon: "🚦",
-        name: "Login steps (3/3)",
-        description: "Confirm with your 2FA-linked device",
-        fields: [OTPField],
-        submitText: "Continue",
-        errorText: "❌ Invalid OTP Code",
-        okText: "✅ Logged in !",
-      },
-    },
+    next: "login-3-steps-password",
   },
   {
+    slug: "login-3-steps-password",
+    id: "login",
+    name: "Login steps (2/3)",
+    description: "Please enter your password to continue",
+    fields: [CurrentPasswordField],
+    submitText: "Log in",
+    errorText: "❌ Invalid password",
+    next: "login-3-steps-otp",
+  },
+  {
+    slug: "login-3-steps-otp",
+    id: "login",
+    name: "Login steps (3/3)",
+    description: "Confirm with your 2FA-linked device",
+    fields: [OTPField],
+    submitText: "Continue",
+    errorText: "❌ Invalid OTP Code",
+    okText: "✅ Logged in !",
+  },
+  {
+    slug: "otp",
     id: "mfa",
-    icon: "🔑",
+    home: { group: "Login", icon: "🔑" },
     name: "OTP Code",
     description:
       "One time password field form to test 2FA auto-filling capabilities",
@@ -343,8 +363,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ OTP Code validated",
   },
   {
+    slug: "register-email",
     id: "register",
-    icon: "📝",
+    home: { group: "Register", icon: "📝" },
     name: "Register email",
     description: "Register form with email and password fields.",
     fields: [EmailField, NewPasswordField, ConfirmPasswordField],
@@ -353,8 +374,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Account created !",
   },
   {
+    slug: "register-username",
     id: "register",
-    icon: "📋",
+    home: { group: "Register", icon: "📋" },
     name: "Register username",
     description: "Register form with username and password fields.",
     fields: [UsernameField, NewPasswordField, ConfirmPasswordField],
@@ -363,8 +385,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Account created !",
   },
   {
+    slug: "register-email-username",
     id: "register",
-    icon: "🧠",
+    home: { group: "Register", icon: "🧠" },
     name: "Register email/user",
     description: "Register form with both username, email and password fields.",
     fields: [UsernameField, EmailField, NewPasswordField, ConfirmPasswordField],
@@ -373,28 +396,31 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Account created !",
   },
   {
+    slug: "register-2-steps",
     id: "register",
-    icon: "🚦",
+    home: { group: "Register", icon: "🚦" },
     name: "Register steps (1/2)",
     description:
       "Register form with email and password fields in multiple steps.",
     fields: [EmailField],
     submitText: "Continue",
     errorText: "❌ Something went wrong",
-    next: {
-      id: "register",
-      icon: "🚦",
-      name: "Register steps (2/2)",
-      description: "Pick a password to continue registration",
-      fields: [NewPasswordField, ConfirmPasswordField],
-      submitText: "Continue",
-      errorText: "❌ Something went wrong",
-      okText: "✅ Account created !",
-    },
+    next: "register-2-steps-password",
   },
   {
+    slug: "register-2-steps-password",
+    id: "register",
+    name: "Register steps (2/2)",
+    description: "Pick a password to continue registration",
+    fields: [NewPasswordField, ConfirmPasswordField],
+    submitText: "Continue",
+    errorText: "❌ Something went wrong",
+    okText: "✅ Account created !",
+  },
+  {
+    slug: "password-reset",
     id: "password-change",
-    icon: "🔐",
+    home: { group: "Password", icon: "🔐" },
     name: "Password reset",
     description: "A simple password change form with a single field",
     fields: [NewPasswordField],
@@ -403,8 +429,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Password changed !",
   },
   {
+    slug: "password-change",
     id: "password-change",
-    icon: "🔐",
+    home: { group: "Password", icon: "🔐" },
     name: "Password change",
     description: "A password change form with current password confirmation",
     fields: [
@@ -421,8 +448,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Password changed !",
   },
   {
+    slug: "identity",
     id: "identity-simple",
-    icon: "🪪",
+    home: { group: "Identity & payment", icon: "🪪" },
     name: "Identity basic",
     description: "A simple identity form with a single section",
     fields: IdentitySection,
@@ -431,8 +459,9 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Identity saved !",
   },
   {
+    slug: "identity-sections",
     id: "identity-sections",
-    icon: "🪪",
+    home: { group: "Identity & payment", icon: "🪪" },
     name: "Identity sections",
     description: "An identity form with multiple sections",
     fields: [
@@ -446,68 +475,50 @@ export const FormDefinitions: FormDefinition[] = [
     okText: "✅ Identity saved !",
   },
   {
+    slug: "login-iframe",
     id: "login",
-    icon: "🖼️",
+    home: { group: "Login", icon: "🖼️" },
     name: "Login iframe",
     description:
       "Login form with email and password fields nested in a sub-frame.",
     fields: [
-      {
-        type: "frame",
-        id: "login-frame",
-        form: IFrameForm([EmailField, CurrentPasswordField]),
-        height: 200,
-      },
+      { type: "frame", id: "login-frame", frame: "login", height: 200 },
     ],
     submitText: "Login",
     errorText: "❌ Something went wrong",
     okText: "✅ Logged in !",
   },
-
   {
+    slug: "register-iframe",
     id: "register",
-    icon: "🖼️",
+    home: { group: "Register", icon: "🖼️" },
     name: "Register iframe",
     description:
       "Register form with email and password fields nested in a sub-frame.",
     fields: [
-      {
-        type: "frame",
-        id: "register-frame",
-        form: IFrameForm([EmailField, NewPasswordField, ConfirmPasswordField]),
-        height: 300,
-      },
+      { type: "frame", id: "register-frame", frame: "register", height: 300 },
     ],
     submitText: "Register",
     errorText: "❌ Something went wrong",
     okText: "✅ Account created !",
   },
   {
+    slug: "payment",
     id: "cc-payment",
-    icon: "💳",
+    home: { group: "Identity & payment", icon: "💳" },
     name: "Payment form",
     description: "A payment form with fields nested in sub-frames",
     fields: [
-      {
-        type: "frame",
-        id: "cc-number-frame",
-        form: IFrameForm([
-          CCNumberField,
-          CCSecurityField,
-          CCExpMonthSelectField,
-          CCExpYearSelectField,
-        ]),
-        height: 420,
-      },
+      { type: "frame", id: "cc-number-frame", frame: "payment", height: 420 },
     ],
     submitText: "Submit",
     errorText: "❌ Something went wrong",
     okText: "✅ Payment confirmed !",
   },
-
   {
+    slug: "checkout",
     id: "cc-checkout",
-    icon: "🛒",
+    home: { group: "Identity & payment", icon: "🛒" },
     name: "Checkout form",
     description: "A checkout form with mixed fields nested in sub-frames",
     fields: [
@@ -515,15 +526,13 @@ export const FormDefinitions: FormDefinition[] = [
       ...IdentitySection,
       { type: "separator", label: "2. Billing" },
       CCName,
-      {
-        type: "frame",
-        id: "cc-number-frame",
-        form: IFrameForm([CCNumberField, CCSecurityField, CCExpField]),
-        height: 305,
-      },
+      { type: "frame", id: "cc-number-frame", frame: "checkout", height: 305 },
     ],
     submitText: "Submit",
     errorText: "❌ Something went wrong",
     okText: "✅ Payment confirmed !",
   },
 ];
+
+export const findForm = (slug: unknown) =>
+  FormDefinitions.find((form) => form.slug === slug);

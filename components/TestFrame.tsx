@@ -2,17 +2,17 @@
 
 import { FieldGroup } from "@/components/FieldGroup";
 import { Shadow } from "@/components/Shadow";
-import { useFormDefinition } from "@/hooks/useFormDefinition";
 import { useShadow } from "@/hooks/useShadow";
+import { FrameName, Frames } from "@/lib/definitions";
+import { FC } from "react";
 
-export default function FormFrame() {
-  const [config] = useFormDefinition();
+/** The fields of a form which are in a sub-frame */
+export const TestFrame: FC<{ name: FrameName }> = ({ name }) => {
   const shadow = useShadow();
-  if (!config) return null;
 
   const fields = (
     <div className="grid grid-cols-1 gap-y-6">
-      <FieldGroup fields={config.form.fields} shadow={shadow} noFocus />
+      <FieldGroup fields={Frames[name]} shadow={shadow} noFocus />
     </div>
   );
 
@@ -23,4 +23,4 @@ export default function FormFrame() {
   ) : (
     fields
   );
-}
+};

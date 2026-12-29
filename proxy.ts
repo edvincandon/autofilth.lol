@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 export const config = {
   matcher: [
     {
-      source: "/form",
+      source: "/form/:slug",
       has: [{ type: "query", key: "response_status" }],
     },
   ],

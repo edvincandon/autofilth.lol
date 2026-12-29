@@ -1,19 +1,15 @@
 import { parseShadow } from "@/lib/shadow";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+
+const update = (value: string) => {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set("shadow", value);
+  else url.searchParams.delete("shadow");
+  /* Next.js updates `useSearchParams` from it */
+  window.history.replaceState({}, "", url);
+};
 
 export const useShadow = () => {
-  const params = useSearchParams();
-  const [value, setValue] = useState(() => params.get("shadow") ?? "");
-  const config = useMemo(() => parseShadow(value), [value]);
-
-  const update = (next: string) => {
-    const url = new URL(window.location.href);
-    if (next) url.searchParams.set("shadow", next);
-    else url.searchParams.delete("shadow");
-    window.history.replaceState({}, "", url);
-    setValue(next);
-  };
-
-  return { value, config, update };
+  const value = useSearchParams().get("shadow") ?? "";
+  return { value, config: parseShadow(value), update };
 };
