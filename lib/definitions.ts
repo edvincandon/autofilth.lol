@@ -192,12 +192,9 @@ const CCExpYearSelectField: FormFieldDefinition = {
   type: "select",
   options: [
     { value: "", label: "Select year" },
-    ...Array.from({ length: 10 }).map((_, i) => {
-      const value = (2024 + i).toString();
-      return {
-        value,
-        label: value,
-      };
+    ...Array.from({ length: 10 }, (_, i) => {
+      const value = String(new Date().getFullYear() + i);
+      return { value, label: value };
     }),
   ],
   label: "Expiration year",
