@@ -42,10 +42,12 @@ const handleWebAuthnError = (error: any, operation: string): WebAuthnResult => {
   };
 };
 
+const NO_CREDENTIALS: WebAuthnCredential[] = [];
+
 export const useWebAuthn = (rpId?: string) => {
   const [credentials, setCredentials] = useLocalStorage<WebAuthnCredential[]>(
     "webauthn_credentials",
-    []
+    NO_CREDENTIALS
   );
   const [loading, setLoading] = useState(false);
 
