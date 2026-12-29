@@ -1,8 +1,9 @@
+import { parseStatus } from "@/lib/definitions";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   const formData = await req.formData();
-  const status = (formData.get("status") as string | null) ?? "200";
+  const status = parseStatus(formData.get("status"));
   const mode = (formData.get("mode") as string | null) ?? "form_submit:action";
   const next = formData.get("next") as string | null;
   const definition = formData.get("definition") as string | null;
@@ -12,9 +13,9 @@ export async function POST(req: NextRequest) {
     const params = new URLSearchParams();
     if (shadow) params.append("shadow", shadow);
 
-    if (next && status === "200") params.append("definition", next);
+    if (next && status === 200) params.append("definition", next);
     else {
-      params.append("response_status", status);
+      params.append("response_status", String(status));
       params.append("definition", definition ?? "");
     }
 
@@ -25,8 +26,5 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  return NextResponse.json(
-    { ok: status === "200" },
-    { status: parseInt(status, 10) }
-  );
+  return NextResponse.json({ ok: status === 200 }, { status });
 }

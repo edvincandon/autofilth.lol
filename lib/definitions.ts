@@ -15,6 +15,11 @@ export const ResponseStatuses: { label: string; value: ResponseStatus }[] = [
   { label: "Internal server error", value: 500 },
 ];
 
+/** The response status asked by a test, 200 if it is not one of the options */
+export const parseStatus = (value: unknown): ResponseStatus =>
+  ResponseStatuses.find((status) => String(status.value) === value)?.value ??
+  200;
+
 export const FrameOrigins: { label: string; value: string }[] = [
   {
     label: "Same origin",
