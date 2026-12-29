@@ -1,13 +1,6 @@
+import { HOSTS } from "@/lib/hosts";
 import { NextResponse } from "next/server";
 
-const origins = [
-  "https://autofilth.lol",
-  "https://www.autofilth.lol",
-  "https://vomit.autofilth.lol",
-  "https://subfilthy.autofilth.lol",
-  "https://autoslave.autofilth.lol",
-];
-
 export function GET() {
-  return NextResponse.json({ origins });
+  return NextResponse.json({ origins: HOSTS.map((host) => `https://${host}`) });
 }

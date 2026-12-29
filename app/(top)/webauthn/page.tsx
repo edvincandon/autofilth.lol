@@ -6,15 +6,8 @@ import { StatusMessage } from "@/components/StatusMessage";
 import { PageLayout } from "@/components/PageLayout";
 import { useWebAuthn, WebAuthnResult } from "@/hooks/useWebAuthn";
 import { BUTTON_CLASS, FIELD_CLASS } from "@/components/styles";
+import { HOSTS } from "@/lib/hosts";
 import { useState } from "react";
-
-const WELL_KNOWN_RPIDS = [
-  "autofilth.lol",
-  "www.autofilth.lol",
-  "vomit.autofilth.lol",
-  "subfilthy.autofilth.lol",
-  "autoslave.autofilth.lol",
-];
 
 type Mode = "register" | "authenticate";
 
@@ -61,7 +54,7 @@ export default function WebAuthn() {
             className={`mt-2 ${FIELD_CLASS}`}
           >
             <option value="">current host</option>
-            {WELL_KNOWN_RPIDS.map((id) => (
+            {HOSTS.map((id) => (
               <option key={id} value={id}>
                 {id}
               </option>

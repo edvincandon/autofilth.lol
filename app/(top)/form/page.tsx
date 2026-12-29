@@ -6,13 +6,13 @@ import { RadioGroup } from "@/components/RadioGroup";
 import { Shadow } from "@/components/Shadow";
 import {
   FormMode,
-  FrameOrigins,
   ResponseStatus,
   ResponseStatuses,
 } from "@/lib/definitions";
 import { useFormDefinition } from "@/hooks/useFormDefinition";
 import { FormResult, useFormResult } from "@/hooks/useFormResult";
 import { useShadow } from "@/hooks/useShadow";
+import { HOSTS } from "@/lib/hosts";
 import { ShadowOptions } from "@/lib/shadow";
 import { BUTTON_CLASS, CARD_CLASS, LINK_CLASS } from "@/components/styles";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -33,16 +33,14 @@ const ModeOptions: { label: string; hint: string; value: FormMode }[] = [
 ];
 
 /** Subdomain only, the hint has the full domain */
-const frameLabel = (label: string, value: string) => {
-  if (!value) return "Same";
-  return label === "autofilth.lol" ? "Apex" : label.split(".")[0];
-};
-
-const FrameOptions = FrameOrigins.map(({ label, value }) => ({
-  label: frameLabel(label, value),
-  hint: label,
-  value,
-}));
+const FrameOptions = [
+  { label: "Same", hint: "Same origin", value: "" },
+  ...HOSTS.map((host) => ({
+    label: host === "autofilth.lol" ? "Apex" : host.split(".")[0],
+    hint: host,
+    value: `https://${host}`,
+  })),
+];
 
 /** Longer forms are on two columns on desktop */
 const MAX_SINGLE_COLUMN_FIELDS = 4;

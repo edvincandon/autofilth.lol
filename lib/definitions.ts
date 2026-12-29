@@ -20,29 +20,6 @@ export const parseStatus = (value: unknown): ResponseStatus =>
   ResponseStatuses.find((status) => String(status.value) === value)?.value ??
   200;
 
-export const FrameOrigins: { label: string; value: string }[] = [
-  {
-    label: "Same origin",
-    value: "",
-  },
-  {
-    label: "autofilth.lol",
-    value: "https://autofilth.lol",
-  },
-  {
-    label: "www.autofilth.lol",
-    value: "https://www.autofilth.lol",
-  },
-  {
-    label: "subfilthy.autofilth.lol",
-    value: "https://subfilthy.autofilth.lol",
-  },
-  {
-    label: "autoslave.autofilth.lol",
-    value: "https://autoslave.autofilth.lol",
-  },
-];
-
 export type FormFieldDefinition =
   | {
       id: string;
