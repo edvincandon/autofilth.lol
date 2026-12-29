@@ -5,6 +5,7 @@ import { ShadowCases } from "@/lib/shadow";
 
 const FormLinks = FormDefinitions.map((form) => ({
   href: `/form?definition=${btoa(encodeURIComponent(JSON.stringify(form)))}`,
+  icon: form.icon,
   title: form.name,
   description: form.description,
 }));
@@ -31,7 +32,8 @@ const Sections = [
     links: [
       {
         href: "/webauthn",
-        title: "🔐 WebAuthn Test",
+        icon: "🔐",
+        title: "WebAuthn Test",
         description: "Test WebAuthn registration and authentication",
       },
     ],

@@ -1,4 +1,3 @@
-import { PageTitle } from "@/components/PageTitle";
 import { CARD_CLASS } from "@/components/styles";
 import { ComponentPropsWithRef, FC, ReactNode } from "react";
 
@@ -30,7 +29,10 @@ export const PageLayout: FC<Props> = ({
       {...main}
       className={`flex flex-col items-center gap-6 px-4 py-6 ${CARD_CLASS}`}
     >
-      <PageTitle title={title} description={description} />
+      <div className="w-full">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <p className="mt-1 text-sm leading-6 text-white/60">{description}</p>
+      </div>
       {children}
     </main>
     {after}

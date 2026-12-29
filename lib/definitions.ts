@@ -53,6 +53,7 @@ export type FormFrameDefinition = {
 };
 
 export type FormDefinition = {
+  icon: string;
   name: string;
   id: string;
   description: string;
@@ -253,6 +254,7 @@ const prefixIds = (prefix: string, fields: FormFieldDefinition[]) =>
 
 const IFrameForm = (fields: FormFieldDefinition[]): FormDefinition => ({
   id: "",
+  icon: "",
   name: "",
   description: "",
   submitText: "",
@@ -263,7 +265,8 @@ const IFrameForm = (fields: FormFieldDefinition[]): FormDefinition => ({
 export const FormDefinitions: FormDefinition[] = [
   {
     id: "login",
-    name: "👤 Login username",
+    icon: "👤",
+    name: "Login username",
     description: "Login form with required username and password fields.",
     fields: [UsernameField, CurrentPasswordField],
     submitText: "Login",
@@ -272,7 +275,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "login",
-    name: "📧 Login email",
+    icon: "📧",
+    name: "Login email",
     description: "Login form with required email and password fields.",
     fields: [EmailField, CurrentPasswordField],
     submitText: "Login",
@@ -281,14 +285,16 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "login",
-    name: "🚦 Login steps (1/2)",
+    icon: "🚦",
+    name: "Login steps (1/2)",
     description: "Login form with OTP validation in 2 steps.",
     fields: [EmailField, CurrentPasswordField],
     submitText: "Continue",
     errorText: "❌ Invalid username",
     next: {
       id: "login",
-      name: "🚦 Login steps (2/2)",
+      icon: "🚦",
+      name: "Login steps (2/2)",
       description: "Confirm with your 2FA-linked device",
       fields: [OTPField],
       submitText: "Continue",
@@ -298,7 +304,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "login",
-    name: "🚦 Login steps (1/3)",
+    icon: "🚦",
+    name: "Login steps (1/3)",
     description:
       "Login form with email, password and OTP validation in 3 steps.",
     fields: [EmailField],
@@ -306,14 +313,16 @@ export const FormDefinitions: FormDefinition[] = [
     errorText: "❌ Invalid username",
     next: {
       id: "login",
-      name: "🚦 Login steps (2/3)",
+      icon: "🚦",
+      name: "Login steps (2/3)",
       description: "Please enter your password to continue",
       fields: [CurrentPasswordField],
       submitText: "Log in",
       errorText: "❌ Invalid password",
       next: {
         id: "login",
-        name: "🚦 Login steps (3/3)",
+        icon: "🚦",
+        name: "Login steps (3/3)",
         description: "Confirm with your 2FA-linked device",
         fields: [OTPField],
         submitText: "Continue",
@@ -324,7 +333,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "mfa",
-    name: "🔑 OTP Code",
+    icon: "🔑",
+    name: "OTP Code",
     description:
       "One time password field form to test 2FA auto-filling capabilities",
     fields: [OTPField],
@@ -334,7 +344,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "register",
-    name: "📝 Register email",
+    icon: "📝",
+    name: "Register email",
     description: "Register form with email and password fields.",
     fields: [EmailField, NewPasswordField, ConfirmPasswordField],
     submitText: "Register",
@@ -343,7 +354,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "register",
-    name: "📋 Register username",
+    icon: "📋",
+    name: "Register username",
     description: "Register form with username and password fields.",
     fields: [UsernameField, NewPasswordField, ConfirmPasswordField],
     submitText: "Sign up",
@@ -352,7 +364,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "register",
-    name: "🧠 Register email/user",
+    icon: "🧠",
+    name: "Register email/user",
     description: "Register form with both username, email and password fields.",
     fields: [UsernameField, EmailField, NewPasswordField, ConfirmPasswordField],
     submitText: "Sign up",
@@ -361,7 +374,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "register",
-    name: "🚦 Register steps (1/2)",
+    icon: "🚦",
+    name: "Register steps (1/2)",
     description:
       "Register form with email and password fields in multiple steps.",
     fields: [EmailField],
@@ -369,7 +383,8 @@ export const FormDefinitions: FormDefinition[] = [
     errorText: "❌ Something went wrong",
     next: {
       id: "register",
-      name: "🚦 Register steps (2/2)",
+      icon: "🚦",
+      name: "Register steps (2/2)",
       description: "Pick a password to continue registration",
       fields: [NewPasswordField, ConfirmPasswordField],
       submitText: "Continue",
@@ -379,7 +394,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "password-change",
-    name: "🔐 Password reset",
+    icon: "🔐",
+    name: "Password reset",
     description: "A simple password change form with a single field",
     fields: [NewPasswordField],
     submitText: "Change password",
@@ -388,7 +404,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "password-change",
-    name: "🔐 Password change",
+    icon: "🔐",
+    name: "Password change",
     description: "A password change form with current password confirmation",
     fields: [
       {
@@ -405,7 +422,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "identity-simple",
-    name: "🪪 Identity basic",
+    icon: "🪪",
+    name: "Identity basic",
     description: "A simple identity form with a single section",
     fields: IdentitySection,
     submitText: "Submit",
@@ -414,7 +432,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "identity-sections",
-    name: "🪪 Identity sections",
+    icon: "🪪",
+    name: "Identity sections",
     description: "An identity form with multiple sections",
     fields: [
       { type: "separator", label: "1. Billing" },
@@ -428,7 +447,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "login",
-    name: "🖼️ Login iframe",
+    icon: "🖼️",
+    name: "Login iframe",
     description:
       "Login form with email and password fields nested in a sub-frame.",
     fields: [
@@ -446,7 +466,8 @@ export const FormDefinitions: FormDefinition[] = [
 
   {
     id: "register",
-    name: "🖼️ Register iframe",
+    icon: "🖼️",
+    name: "Register iframe",
     description:
       "Register form with email and password fields nested in a sub-frame.",
     fields: [
@@ -463,7 +484,8 @@ export const FormDefinitions: FormDefinition[] = [
   },
   {
     id: "cc-payment",
-    name: "💳 Payment form",
+    icon: "💳",
+    name: "Payment form",
     description: "A payment form with fields nested in sub-frames",
     fields: [
       {
@@ -485,7 +507,8 @@ export const FormDefinitions: FormDefinition[] = [
 
   {
     id: "cc-checkout",
-    name: "🛒 Checkout form",
+    icon: "🛒",
+    name: "Checkout form",
     description: "A checkout form with mixed fields nested in sub-frames",
     fields: [
       { type: "separator", label: "1. Shipping" },
