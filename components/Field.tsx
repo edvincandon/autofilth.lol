@@ -22,6 +22,7 @@ export const Field: FC<FormFieldDefinition> = (props) => {
       <div className="mt-2">
         {props.type === "select" ? (
           <select
+            name={props.id}
             id={props.id}
             autoComplete={props.autocomplete}
             className={FIELD_CLASS}

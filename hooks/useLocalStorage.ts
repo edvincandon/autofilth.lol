@@ -12,6 +12,27 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/* reading `localStorage` throws when the browser blocks site data, and writing
+ * also throws when it is full */
+const fallback = new Map<string, string>();
+
+const read = (key: string) => {
+  try {
+    return fallback.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const write = (key: string, item: string) => {
+  try {
+    localStorage.setItem(key, item);
+    fallback.delete(key);
+  } catch {
+    fallback.set(key, item);
+  }
+};
+
 const parse = <T>(item: string | null, defaultValue: T): T => {
   if (item === null) return defaultValue;
   try {
@@ -22,11 +43,17 @@ const parse = <T>(item: string | null, defaultValue: T): T => {
   }
 };
 
-export const useLocalStorage = <T>(key: string, defaultValue: T) => {
+/** `defaultValue` has to be stable. `serverValue` is used until hydration, when
+ * the stored value is not known. */
+export const useLocalStorage = <T>(
+  key: string,
+  defaultValue: T,
+  serverValue = defaultValue
+) => {
   const item = useSyncExternalStore(
     subscribe,
-    () => localStorage.getItem(key),
-    () => null
+    () => read(key),
+    () => JSON.stringify(serverValue)
   );
 
   const value = useMemo(() => parse(item, defaultValue), [item, defaultValue]);
@@ -35,9 +62,9 @@ export const useLocalStorage = <T>(key: string, defaultValue: T) => {
     (action: SetStateAction<T>) => {
       const next =
         action instanceof Function
-          ? action(parse(localStorage.getItem(key), defaultValue))
+          ? action(parse(read(key), defaultValue))
           : action;
-      localStorage.setItem(key, JSON.stringify(next));
+      write(key, JSON.stringify(next));
       listeners.forEach((listener) => listener());
     },
     [key, defaultValue]

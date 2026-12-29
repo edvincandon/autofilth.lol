@@ -2,19 +2,11 @@
 
 import { CredentialsList } from "@/components/CredentialsList";
 import { RadioGroup } from "@/components/RadioGroup";
-import { StatusMessage } from "@/components/StatusMessage";
 import { PageLayout } from "@/components/PageLayout";
 import { useWebAuthn, WebAuthnResult } from "@/hooks/useWebAuthn";
 import { BUTTON_CLASS, FIELD_CLASS } from "@/components/styles";
+import { HOSTS } from "@/lib/hosts";
 import { useState } from "react";
-
-const WELL_KNOWN_RPIDS = [
-  "autofilth.lol",
-  "www.autofilth.lol",
-  "vomit.autofilth.lol",
-  "subfilthy.autofilth.lol",
-  "autoslave.autofilth.lol",
-];
 
 type Mode = "register" | "authenticate";
 
@@ -25,7 +17,7 @@ const Modes: { label: string; value: Mode }[] = [
 
 export default function WebAuthn() {
   const [username, setUsername] = useState("");
-  const [result, setResult] = useState<string>("");
+  const [result, setResult] = useState<{ message: string; color: string }>();
   const [mode, setMode] = useState<Mode>("register");
   const [rpId, setRpId] = useState<string | undefined>(undefined);
 
@@ -37,16 +29,23 @@ export default function WebAuthn() {
     onSuccess?: () => void
   ) => {
     const response = await operation();
-    setResult(response.message);
+    setResult({
+      message: response.message,
+      color: response.success ? "text-emerald-300" : "text-rose-300",
+    });
     if (response.success && onSuccess) onSuccess();
   };
 
   return (
     <PageLayout
-      title="🔐 WebAuthn Test"
+      title="WebAuthn Test"
       description="Test WebAuthn registration and authentication"
     >
-      <StatusMessage message={result} />
+      {result && (
+        <div className={`w-full max-w-xs text-center text-xs ${result.color}`}>
+          {result.message}
+        </div>
+      )}
 
       <div className="w-full max-w-xs space-y-6">
         <div>
@@ -61,7 +60,7 @@ export default function WebAuthn() {
             className={`mt-2 ${FIELD_CLASS}`}
           >
             <option value="">current host</option>
-            {WELL_KNOWN_RPIDS.map((id) => (
+            {HOSTS.map((id) => (
               <option key={id} value={id}>
                 {id}
               </option>
@@ -93,7 +92,7 @@ export default function WebAuthn() {
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  onKeyPress={(e) =>
+                  onKeyDown={(e) =>
                     e.key === "Enter" &&
                     username.trim() &&
                     !loading &&
@@ -153,11 +152,17 @@ export default function WebAuthn() {
           title="Stored Credentials"
           onClearCredentials={() => {
             webAuthn.clearAllCredentials();
-            setResult("🗑️ All credentials cleared from localStorage");
+            setResult({
+              message: "🗑️ All credentials cleared from localStorage",
+              color: "text-amber-300",
+            });
           }}
           onDeleteCredential={(id) => {
             webAuthn.deleteCredential(id);
-            setResult("🗑️ Credential deleted");
+            setResult({
+              message: "🗑️ Credential deleted",
+              color: "text-amber-300",
+            });
           }}
           onLoginWithCredential={(id) =>
             execWebAuthn(() => webAuthn.authenticate(id))

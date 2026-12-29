@@ -7,8 +7,6 @@ const CELL = 10;
 const TICK_MS = 90;
 const MAX_FLAKES = 220;
 const AREA_PER_FLAKE = 7_000;
-/** The backdrop starts above the screen: `--bleed` in globals.css */
-const BLEED = 128;
 
 /** Pixels lit in a cell, from far to near */
 const SHAPES = [
@@ -41,6 +39,7 @@ export const Snow = () => {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let flakes: ReturnType<typeof createFlake>[] = [];
     let width = 0;
+    let height = 0;
     let cols = 0;
     let rows = 0;
     let timer: number | undefined;
@@ -76,16 +75,15 @@ export const Snow = () => {
     };
 
     const resize = () => {
-      /* mobile keyboards and URL bars only change the height: size the canvas
-       * for the whole screen once, and leave it alone until the width changes */
-      if (window.innerWidth === width) return;
-      width = window.innerWidth;
-      const height = Math.max(window.innerHeight, window.screen.height) + BLEED;
+      /* the height of the backdrop is in `lvh`: mobile keyboards and URL bars
+       * do not change it, and the snow should not restart for them */
+      const { clientWidth, clientHeight } = canvas;
+      if (clientWidth === width && clientHeight === height) return;
+      width = clientWidth;
+      height = clientHeight;
       const ratio = Math.min(window.devicePixelRatio, 2);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.scale(ratio, ratio);
       ctx.fillStyle = COLOR;
 
@@ -109,7 +107,5 @@ export const Snow = () => {
     };
   }, []);
 
-  return (
-    <canvas ref={ref} className="absolute left-0 top-0" />
-  );
+  return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
 };

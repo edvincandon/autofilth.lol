@@ -30,7 +30,7 @@ const attach = (host: HTMLElement, tag: string, closed: boolean) => {
   return root;
 };
 
-export const Shadow: FC<Props> = ({
+const ShadowHost: FC<Props> = ({
   tag,
   className = "",
   config: { closed, late },
@@ -69,3 +69,11 @@ export const Shadow: FC<Props> = ({
     </>
   );
 };
+
+/** A root cannot be detached: another config needs another host */
+export const Shadow: FC<Props> = (props) => (
+  <ShadowHost
+    key={`${props.tag}:${props.config.closed}:${props.config.late}`}
+    {...props}
+  />
+);
