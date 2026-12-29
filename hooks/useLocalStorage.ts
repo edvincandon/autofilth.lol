@@ -43,12 +43,17 @@ const parse = <T>(item: string | null, defaultValue: T): T => {
   }
 };
 
-/** `defaultValue` has to be stable. */
-export const useLocalStorage = <T>(key: string, defaultValue: T) => {
+/** `defaultValue` has to be stable. `serverValue` is used until hydration, when
+ * the stored value is not known. */
+export const useLocalStorage = <T>(
+  key: string,
+  defaultValue: T,
+  serverValue = defaultValue
+) => {
   const item = useSyncExternalStore(
     subscribe,
     () => read(key),
-    () => null
+    () => JSON.stringify(serverValue)
   );
 
   const value = useMemo(() => parse(item, defaultValue), [item, defaultValue]);
