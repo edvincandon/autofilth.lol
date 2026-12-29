@@ -268,6 +268,10 @@ const IdentitySection: FormFieldDefinition[] = [
   },
 ];
 
+/** Both sections are in the same form: their ids have to be different */
+const prefixIds = (prefix: string, fields: FormFieldDefinition[]) =>
+  fields.map((field) => ({ ...field, id: `${prefix}-${field.id}` }));
+
 const IFrameForm = (fields: FormFieldDefinition[]): FormDefinition => ({
   id: "",
   name: "",
@@ -407,7 +411,15 @@ export const FormDefinitions: FormDefinition[] = [
     id: "password-change",
     name: "🔐 Password change",
     description: "A password change form with current password confirmation",
-    fields: [CurrentPasswordField, NewPasswordField, NewPasswordField],
+    fields: [
+      {
+        ...CurrentPasswordField,
+        id: "current-password",
+        label: "Current password",
+      },
+      NewPasswordField,
+      ConfirmPasswordField,
+    ],
     submitText: "Reset password",
     errorText: "❌ Something went wrong",
     okText: "✅ Password changed !",
@@ -427,9 +439,9 @@ export const FormDefinitions: FormDefinition[] = [
     description: "An identity form with multiple sections",
     fields: [
       { type: "separator", label: "1. Billing" },
-      ...IdentitySection,
+      ...prefixIds("billing", IdentitySection),
       { type: "separator", label: "2. Shipping" },
-      ...IdentitySection,
+      ...prefixIds("shipping", IdentitySection),
     ],
     submitText: "Submit",
     errorText: "❌ Something went wrong",
