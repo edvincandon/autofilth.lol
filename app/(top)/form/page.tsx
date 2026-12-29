@@ -259,7 +259,6 @@ export default function Form() {
       {result !== FormResult.SUCCESS &&
         (shadow.config?.form ? (
           <Shadow
-            key={shadow.value}
             tag="x-form"
             className="w-full"
             config={shadow.config}
