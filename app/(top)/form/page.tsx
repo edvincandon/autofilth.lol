@@ -1,55 +1,22 @@
 "use client";
 
 import { FieldGroup } from "@/components/FieldGroup";
-import { PageLayout } from "@/components/PageLayout";
-import { RadioGroup } from "@/components/RadioGroup";
-import { Shadow } from "@/components/Shadow";
 import {
-  FormMode,
-  ResponseStatus,
-  ResponseStatuses,
-} from "@/lib/definitions";
+  DEFAULT_STATE,
+  FormSettings,
+  FormState,
+} from "@/components/FormSettings";
+import { PageLayout } from "@/components/PageLayout";
+import { Shadow } from "@/components/Shadow";
 import { useFormDefinition } from "@/hooks/useFormDefinition";
 import { FormResult, useFormResult } from "@/hooks/useFormResult";
 import { useShadow } from "@/hooks/useShadow";
-import { HOSTS } from "@/lib/hosts";
-import { ShadowOptions } from "@/lib/shadow";
-import { BUTTON_CLASS, CARD_CLASS, LINK_CLASS } from "@/components/styles";
+import { BUTTON_CLASS } from "@/components/styles";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useRef, useState } from "react";
 
-type FormState = { mode: FormMode; status: ResponseStatus; frameOrigin: string };
-
-const ResponseOptions = ResponseStatuses.map(({ label, value }) => ({
-  label: String(value),
-  hint: label,
-  value,
-}));
-
-const ModeOptions: { label: string; hint: string; value: FormMode }[] = [
-  { label: "Action", hint: "submit, then navigate", value: "form_submit:action" },
-  { label: "Ajax", hint: "submit event, then fetch", value: "form_submit:ajax" },
-  { label: "Dynamic", hint: "no submit event", value: "dynamic:ajax" },
-];
-
-/** Subdomain only, the hint has the full domain */
-const FrameOptions = [
-  { label: "Same", hint: "Same origin", value: "" },
-  ...HOSTS.map((host) => ({
-    label: host === "autofilth.lol" ? "Apex" : host.split(".")[0],
-    hint: host,
-    value: `https://${host}`,
-  })),
-];
-
 /** Longer forms are on two columns on desktop */
 const MAX_SINGLE_COLUMN_FIELDS = 4;
-
-const DEFAULT_STATE: FormState = {
-  mode: "form_submit:action",
-  status: 200,
-  frameOrigin: "",
-};
 
 export default function Form() {
   const [config, setConfig] = useFormDefinition();
@@ -196,50 +163,13 @@ export default function Form() {
       wide={wide}
       main={{ ref: main, style: { minHeight } }}
       after={
-        <aside
-          aria-label="Options"
-          className={`flex flex-col gap-5 px-4 pb-4 pt-2 ${CARD_CLASS}`}
-        >
-          <div className="-mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Settings</h3>
-            <button
-              type="button"
-              className={LINK_CLASS}
-              onClick={() => {
-                setState(DEFAULT_STATE);
-                onShadowChange("");
-              }}
-            >
-              Reset
-            </button>
-          </div>
-          <RadioGroup
-            label="Mode"
-            options={ModeOptions}
-            value={state.mode}
-            onChange={(mode) => setState({ ...state, mode })}
-          />
-          <RadioGroup
-            label="Response"
-            options={ResponseOptions}
-            value={state.status}
-            onChange={(status) => setState({ ...state, status })}
-          />
-          <RadioGroup
-            label="Shadow DOM"
-            options={ShadowOptions}
-            value={shadow.config ? shadow.value : ""}
-            onChange={onShadowChange}
-          />
-          {hasFrameFields && (
-            <RadioGroup
-              label="Frame origin"
-              options={FrameOptions}
-              value={state.frameOrigin ?? ""}
-              onChange={(frameOrigin) => setState({ ...state, frameOrigin })}
-            />
-          )}
-        </aside>
+        <FormSettings
+          state={state}
+          onChange={setState}
+          shadow={shadow.config ? shadow.value : ""}
+          onShadowChange={onShadowChange}
+          hasFrames={hasFrameFields}
+        />
       }
     >
       {result === FormResult.SUCCESS && (
