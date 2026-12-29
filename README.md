@@ -1,3 +1,3 @@
-## Autofilth.io
+## autofilth.lol
 
 > ensuring your password manager works

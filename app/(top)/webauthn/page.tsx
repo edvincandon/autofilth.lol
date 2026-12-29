@@ -92,7 +92,7 @@ export default function WebAuthn() {
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  onKeyPress={(e) =>
+                  onKeyDown={(e) =>
                     e.key === "Enter" &&
                     username.trim() &&
                     !loading &&
